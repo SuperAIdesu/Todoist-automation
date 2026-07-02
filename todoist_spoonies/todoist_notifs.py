@@ -4,15 +4,11 @@ import os
 from typing import Optional
 
 from aiohttp import ClientSession
-from records import CompletedTaskRecord
-from tinydb import Query, TinyDB
+from records import CompletedTaskRecord, tasks_table
+from tinydb import Query
 from todoist_auth import get_auth_headers
 
 logger = logging.getLogger(__name__)
-
-
-db = TinyDB("data/db.json")
-tasks_table = db.table("tasks")
 
 
 async def process_event(data: dict):

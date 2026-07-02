@@ -7,13 +7,15 @@ from typing import Optional
 
 import aiohttp
 from aiohttp import ClientSession
-from tinydb import Query, TinyDB
+from tinydb import Query
 
 logger = logging.getLogger(__name__)
 
 
-db = TinyDB("data/db.json")
-auth_table = db.table("auth")
+def _get_auth_table():
+    from records import db
+
+    return db.table("auth")
 
 
 def produce_state_str() -> str:
@@ -24,6 +26,7 @@ def get_recent_auth_record() -> Optional[dict]:
     """
     Get the most recent entry in "auth" DB table.
     """
+    auth_table = _get_auth_table()
     db_all = auth_table.all()
     if len(db_all) == 0:
         return None
@@ -66,7 +69,7 @@ async def access_token_loop():
             logger.error(e)
             continue
         # clean old table entries
-        auth_table.remove(Query().timestamp < time.time() - 18000)
+        _get_auth_table().remove(Query().timestamp < time.time() - 18000)
         logger.info("Token refresh success!")
 
 
@@ -86,7 +89,7 @@ async def token_exchange(code: str):
             token_response = await resp.json()
     if "error" in token_response:
         raise ValueError("Bad credentials")
-    auth_table.insert(token_response | {"timestamp": time.time()})
+    _get_auth_table().insert(token_response | {"timestamp": time.time()})
 
 
 async def token_refresh():
@@ -111,7 +114,7 @@ async def token_refresh():
             token_response = await resp.json()
     if "access_token" not in token_response:
         raise ValueError("Token refresh response invalid")
-    auth_table.insert(token_response | {"timestamp": time.time()})
+    _get_auth_table().insert(token_response | {"timestamp": time.time()})
 
 
 def get_auth_headers() -> dict:

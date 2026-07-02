@@ -28,7 +28,6 @@ from tg_bot_handlers import (
     today,
     unknown_handler,
 )
-from tinydb import TinyDB
 from todoist_auth import (
     access_token_loop,
     get_user_timezone_info,
@@ -50,9 +49,6 @@ STATE = produce_state_str()
 
 # Telegram bot
 bot = ApplicationBuilder().token(os.environ["TELEGRAM_BOT_TOKEN"]).updater(None).build()
-
-db = TinyDB("data/db.json")
-auth_table = db.table("auth")
 
 
 async def handle_root_auth(request: web.Request):
