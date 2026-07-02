@@ -1,8 +1,9 @@
 import asyncio
 import logging
 import os
-from datetime import datetime, time
+from datetime import datetime, time, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from aiohttp import ClientSession
 from pydantic import BaseModel
@@ -76,10 +77,25 @@ class CompletedTaskRecord(BaseModel):
                     raise ValueError("Todoist API Response invalid!")
 
 
-def get_records_by_time(start: datetime, end: datetime) -> list[CompletedTaskRecord]:
+def get_user_timezone() -> ZoneInfo:
+    """
+    Return the user's timezone from config, defaulting to UTC.
+    """
+    return ZoneInfo(TimezoneConfig.load().timezone)
+
+
+def get_records_by_time(
+    start: datetime, end: datetime, user_tz: ZoneInfo | None = None
+) -> list[CompletedTaskRecord]:
     """
     Return completed task records during the time period.
+    `start` and `end` must be timezone-aware datetimes.
+    If user_tz is provided, they are assumed to be in user_tz and
+    will be converted to UTC before querying (stored timestamps are UTC).
     """
+    if user_tz is not None:
+        start = start.astimezone(timezone.utc)
+        end = end.astimezone(timezone.utc)
     q = Query()
     records = tasks_table.search(q.completed_at >= start.isoformat())
     records = [r for r in records if r["completed_at"] <= end.isoformat()]

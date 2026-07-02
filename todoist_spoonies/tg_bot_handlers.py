@@ -1,8 +1,13 @@
 import logging
 import os
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
 
-from records import DailySummaryConfig, build_today_message, get_records_by_time
+from records import (
+    DailySummaryConfig,
+    build_today_message,
+    get_records_by_time,
+    get_user_timezone,
+)
 from telegram import Update
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
@@ -47,10 +52,11 @@ async def today(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """
     assert update.effective_message
     assert update.effective_user
-    now = datetime.now()
+    user_tz = get_user_timezone()
+    now = datetime.now(timezone.utc).astimezone(user_tz)
     start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     end = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    records = get_records_by_time(start, end)
+    records = get_records_by_time(start, end, user_tz=user_tz)
     summary_msg = build_today_message(records)
     greetings_line = (
         f"Hi {update.effective_user.first_name} {update.effective_user.last_name},\n"
@@ -136,13 +142,14 @@ async def recent_days(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             )
             return
 
-    now = datetime.now()
+    user_tz = get_user_timezone()
+    now = datetime.now(timezone.utc).astimezone(user_tz)
     lines = [f"__Here are your daily spoons for the past {num_days} days:__\n"]
     for i in range(num_days - 1, -1, -1):
         day = now - timedelta(days=i)
         day_start = day.replace(hour=0, minute=0, second=0, microsecond=0)
         day_end = day.replace(hour=23, minute=59, second=59, microsecond=999999)
-        records = get_records_by_time(day_start, day_end)
+        records = get_records_by_time(day_start, day_end, user_tz=user_tz)
         total_spoons = sum(r.spoons or 0 for r in records)
         date_str = day.strftime("%b %d")
         dow_str = day.strftime("%a")
