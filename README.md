@@ -2,6 +2,8 @@
 
 Todoist automations for people who use [spoon theory](https://en.wikipedia.org/wiki/Spoon_theory) to manage their daily lives. Track your energy expenditure through a Telegram bot that integrates with Todoist.
 
+Read this **[blog post](https://writee.org/superai/i-wrote-a-todoist-automation-tool-to-help-manage-my-spoons)** to learn more about why I built this.
+
 ## The workflow design
 
 In Todoist:
