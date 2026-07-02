@@ -7,7 +7,6 @@ from typing import Optional
 
 import aiohttp
 from aiohttp import ClientSession
-from records import TimezoneConfig
 from tinydb import Query, TinyDB
 
 logger = logging.getLogger(__name__)
@@ -131,6 +130,8 @@ async def get_user_timezone_info():
     """
     Call the user info API to get timezone settings, and save to db
     """
+    from records import TimezoneConfig
+
     async with ClientSession(headers=get_auth_headers()) as session:
         async with session.get(
             url="https://api.todoist.com/api/v1/user",
