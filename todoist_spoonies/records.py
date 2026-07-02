@@ -161,3 +161,23 @@ class DailySummaryConfig(BaseModel):
     def save(self):
         settings_table.remove(Query().key == "daily_summary")
         settings_table.insert({"key": "daily_summary", **self.model_dump(mode="json")})
+
+
+class TimezoneConfig(BaseModel):
+    """
+    Setting for user timezone info
+    """
+
+    timezone: str = "UTC"
+
+    @staticmethod
+    def load() -> "TimezoneConfig":
+        q = Query()
+        result = settings_table.search(q.key == "timezone")
+        if result:
+            return TimezoneConfig(**result[0])
+        return TimezoneConfig()
+
+    def save(self):
+        settings_table.remove(Query().key == "timezone")
+        settings_table.insert({"key": "timezone", **self.model_dump(mode="json")})
