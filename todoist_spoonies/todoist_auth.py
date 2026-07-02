@@ -6,6 +6,7 @@ import uuid
 from typing import Optional
 
 import aiohttp
+from aiohttp import ClientSession
 from tinydb import Query, TinyDB
 
 logger = logging.getLogger(__name__)
@@ -123,3 +124,23 @@ def get_auth_headers() -> dict:
     access_token = auth_record["access_token"]
     headers = {"Authorization": f"Bearer {access_token}"}
     return headers
+
+
+async def get_user_timezone_info():
+    """
+    Call the user info API to get timezone settings, and save to db
+    """
+    from records import TimezoneConfig
+
+    async with ClientSession(headers=get_auth_headers()) as session:
+        async with session.get(
+            url="https://api.todoist.com/api/v1/user",
+        ) as resp:
+            try:
+                response = await resp.json()
+                config = TimezoneConfig(timezone=response["tz_info"]["timezone"])
+                config.save()
+                logger.info(f"User timezone: {config.timezone}")
+            except Exception:
+                logger.error(resp)
+                raise ValueError("Todoist API Response invalid!")

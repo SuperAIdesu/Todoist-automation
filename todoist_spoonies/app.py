@@ -29,7 +29,12 @@ from tg_bot_handlers import (
     unknown_handler,
 )
 from tinydb import TinyDB
-from todoist_auth import access_token_loop, produce_state_str, token_exchange
+from todoist_auth import (
+    access_token_loop,
+    get_user_timezone_info,
+    produce_state_str,
+    token_exchange,
+)
 from todoist_notifs import process_event
 
 logger = logging.getLogger()
@@ -66,6 +71,9 @@ async def handle_root_auth(request: web.Request):
         logger.error("Token exchange failed!")
         logger.error(e)
     logger.info("Authentication successfully completed")
+
+    # on first authentication complete, get timezone info
+    asyncio.create_task(get_user_timezone_info())
     return web.Response(status=200, text="Authentication successful")
 
 
