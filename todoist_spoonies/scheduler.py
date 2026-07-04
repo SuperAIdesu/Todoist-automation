@@ -44,7 +44,7 @@ async def daily_summary_loop(bot: Bot):
         )
         await asyncio.sleep(wait_secs)
 
-        today_tz = now_utc.astimezone(user_tz)
+        today_tz = datetime.now(timezone.utc).astimezone(user_tz)
         day_start = today_tz.replace(hour=0, minute=0, second=0, microsecond=0)
         day_end = today_tz.replace(
             hour=23, minute=59, second=59, microsecond=999999
